@@ -34,15 +34,13 @@ from dotenv import load_dotenv
 # See docs/get_token.md for how to obtain a token.
 load_dotenv()
 BASE_URL = os.environ["RL_BASE_URL"]
-HEADERS  = {"Authorization": f"Token {os.environ['RL_TOKEN']}"}
+HEADERS = {"Authorization": f"Token {os.environ['RL_TOKEN']}"}
 
 # Dynamic analysis sandbox settings.
 # Platform options: windows7, windows10, windows11, macos_11, linux
-DYNAMIC_PLATFORM             = "windows10"
-# How long (seconds) to let the sandbox run before stopping.
-DYNAMIC_TIMEOUT              = 200
-# Allow the sandbox VM to reach the internet during execution.
-DYNAMIC_INTERNET_SIMULATION  = True
+DYNAMIC_PLATFORM = "windows10"
+DYNAMIC_TIMEOUT = 200
+DYNAMIC_INTERNET_SIMULATION = True
 
 # How long to wait between status-poll attempts (seconds).
 POLL_INTERVAL = 15
@@ -57,9 +55,9 @@ def submit_file(local_path: str, filename: str) -> str:
     # https://docs.reversinglabs.com/SpectraAnalyze/API%20Documentation/submissions/
     analysis_config = {
         "rl_dynamic_analysis": {
-            "platform":             DYNAMIC_PLATFORM,
-            "timeout":              DYNAMIC_TIMEOUT,
-            "internet_simulation":  DYNAMIC_INTERNET_SIMULATION,
+            "platform": DYNAMIC_PLATFORM,
+            "timeout": DYNAMIC_TIMEOUT,
+            "internet_simulation": DYNAMIC_INTERNET_SIMULATION,
         }
     }
 
@@ -116,7 +114,7 @@ def poll_until_dynamic_analysis_complete(sha1: str) -> None:
         response.raise_for_status()
 
         sandbox = response.json()["results"][0].get("rl_cloud_sandbox", {})
-        status  = sandbox.get("status", "Unknown")
+        status = sandbox.get("status", "Unknown")
 
         if status != "Processing":
             print(f"  Dynamic analysis complete (status: {status}).")
@@ -136,10 +134,10 @@ def get_classification(sha1: str) -> tuple[str, int, str]:
     )
     response.raise_for_status()
 
-    result       = response.json()
+    result = response.json()
     classification = result.get("classification", "unknown").lower()
-    risk_score     = result.get("riskscore", 0)
-    threat_name    = result.get("classification_result", "N/A")
+    risk_score = result.get("riskscore", 0)
+    threat_name = result.get("classification_result", "N/A")
     return classification, risk_score, threat_name
 
 
