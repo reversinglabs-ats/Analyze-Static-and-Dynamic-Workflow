@@ -1,0 +1,77 @@
+# -----------------------------------------------------------------------------
+# SAMPLE — GitHub Actions workflow for scanning a build artifact with
+# Spectra Analyze.
+#
+# This file is NOT wired up as a live workflow in this repository. It is a
+# template for customers who want to add Spectra Analyze scanning to their
+# own CI pipeline.
+#
+# How to use this sample:
+#   1. Copy this file into your own repository at:
+#        .github/workflows/scan.yml
+#      (GitHub only executes workflows that live in .github/workflows/.)
+#   2. Copy scripts/scan_artifact.py and requirements.txt into your repository as well,
+#      or adapt the "Scan artifact" step to fetch them however you prefer.
+#   3. In your repo, go to Settings → Secrets and variables → Actions and add:
+#        RL_BASE_URL  — your Spectra Analyze instance URL
+#        RL_TOKEN     — your Spectra Analyze API token
+#   4. Trigger the workflow manually from the Actions tab, or call it from
+#      another workflow using `workflow_call` (see README for an example).
+#
+# Exit codes from scripts/scan_artifact.py:
+#   0 — GOODWARE / UNKNOWN  → job succeeds (GO)
+#   1 — MALICIOUS / SUSPICIOUS → job fails (NO GO), blocking downstream steps
+#   2 — Script error (API error, file not found, etc.)
+# -----------------------------------------------------------------------------
+
+name: Scan Artifact with Spectra Analyze
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_name:
+        description: "Name of the GitHub Actions artifact to download and scan"
+        required: true
+      artifact_path:
+        description: "Path to the file within the artifact archive (leave blank if the archive contains a single file)"
+        required: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: downloaded-artifact/
+
+      - name: Scan artifact
+        env:
+          RL_BASE_URL: ${{ secrets.RL_BASE_URL }}
+          RL_TOKEN: ${{ secrets.RL_TOKEN }}
+          # Use an env var instead of interpolating the input directly into the shell
+          # command to prevent script injection.
+          ARTIFACT_FILE: ${{ inputs.artifact_path }}
+        run: |
+          if [ -n "$ARTIFACT_FILE" ]; then
+            python scripts/scan_artifact.py "downloaded-artifact/$ARTIFACT_FILE"
+          else
+            # Single-file archive: find the one file that was downloaded.
+            FILE=$(find downloaded-artifact/ -type f | head -n 1)
+            python scripts/scan_artifact.py "$FILE"
+          fi
+        # The job fails automatically on exit code != 0, gating downstream promotion steps.
