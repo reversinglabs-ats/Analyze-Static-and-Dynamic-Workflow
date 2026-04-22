@@ -214,7 +214,7 @@ def main() -> None:
         # Step 5: Retrieve the verdict
         classification, risk_score, threat_name = get_classification(sha1)
 
-        print(f"\n--- Verdict ---")
+        print("\n--- Verdict ---")
         print(f"  Source URL:     {url}")
         print(f"  Local file:     {local_path}")
         print(f"  SHA1:           {sha1}")

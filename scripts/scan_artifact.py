@@ -26,6 +26,7 @@ import json
 import os
 import sys
 import time
+
 import requests
 from dotenv import load_dotenv
 
@@ -169,7 +170,7 @@ def main() -> None:
         # Step 4: Retrieve the verdict
         classification, risk_score, threat_name = get_classification(sha1)
 
-        print(f"\n--- Verdict ---")
+        print("\n--- Verdict ---")
         print(f"  SHA1:           {sha1}")
         print(f"  Classification: {classification.upper()}")
         print(f"  Risk Score:     {risk_score}/10")
